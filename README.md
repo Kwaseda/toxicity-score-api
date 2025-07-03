@@ -18,7 +18,7 @@ Fast API for chat toxicity scoring & moderation.
 ### 1. Clone the Repository
 
 ```bash
-git clone https://github.com/YourUsername/toxicity-score-api.git
+git clone https://github.com/Kwaseda/toxicity-score-api.git
 cd toxicity-score-api
 ```
 
