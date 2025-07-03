@@ -14,13 +14,6 @@ from pathlib import Path
 from transformers import AutoModelForSequenceClassification, AutoTokenizer
 
 # --------------------------------------------------
-import os
-from dotenv import load_dotenv
-
-load_dotenv()
-MODEL_DIR = os.getenv("MODEL_DIR", "./enhanced_toxic_comment_model")
-
-# --------------------------------------------------
 class Settings(BaseSettings):
     model_dir: str = Field(default="./enhanced_toxic_comment_model", env="MODEL_DIR")  # Path to the model directory
     max_length: int = Field(256, env="MAX_LENGTH")  # Maximum input length for the model
