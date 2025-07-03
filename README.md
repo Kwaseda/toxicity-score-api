@@ -61,11 +61,13 @@ curl -X POST http://localhost:8000/predict \
 ## Project Structure
 
 ```
+toxicity-score-api/
 ├── core_api_refactored.py       # Main FastAPI application
-├── Dockerfile                   # Container definition
+├── Dockerfile                   # Container definitions
 ├── requirements.txt             # Python dependencies
-├── .env                         # Environment variables for configuration
 ├── .gitignore                   # Ignored files
+├── .gitattributes               # Git attributes
+├── LICENSE                      # Project license
 └── enhanced_toxic_comment_model/
     ├── config.json
     ├── model.safetensors
