@@ -25,7 +25,6 @@ RUN pip install --upgrade pip && \
 
 # Copy the application code and model directory
 COPY core_api_refactored.py .
-COPY .env .
 COPY enhanced_toxic_comment_model ./enhanced_toxic_comment_model
 
 
