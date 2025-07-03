@@ -1,12 +1,3 @@
----
-title: Toxicity Score API
-emoji: 💬
-colorFrom: indigo
-colorTo: blue
-sdk: docker
-pinned: false
----
-
 # Toxicity Score API
 
 Fast API for chat toxicity scoring & moderation.
