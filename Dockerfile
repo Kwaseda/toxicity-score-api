@@ -28,6 +28,7 @@ COPY core_api_refactored.py .
 COPY .env .
 COPY enhanced_toxic_comment_model ./enhanced_toxic_comment_model
 
+
 # Expose the port the app runs on
 EXPOSE 8000
 

@@ -184,6 +184,7 @@ async def predict(input_data: TextInput) -> PredictionSummary:
         raise HTTPException(400, "Empty input")
     return predictor.predict_summary(input_data.text)
 
+# --------------------------------------------------
 # CLI entrypoint
 if __name__ == "__main__":
     import uvicorn
