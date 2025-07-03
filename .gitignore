@@ -31,9 +31,5 @@ dist/
 __pycache__/
 docker-compose.override.yml
 
-# Model artifacts
-*.safetensors
-enhanced_toxic_comment_model/
-
 # Git LFS placeholders (if any)
 *.lock
