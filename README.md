@@ -30,7 +30,7 @@ Create or update the `.env` file with your settings:
 MODEL_DIR=./enhanced_toxic_comment_model
 MAX_LENGTH=256
 BATCH_LIMIT=100
-PORT=8000
+PORT=7860
 TOXICITY_THRESHOLD=0.5
 THRESHOLDS_PATH=./enhanced_toxic_comment_model/thresholds.json
 ```
@@ -39,7 +39,7 @@ THRESHOLDS_PATH=./enhanced_toxic_comment_model/thresholds.json
 
 ```bash
 docker build -t toxicity-api .
-docker run -d -p 8000:8000 --name toxicity-api-container toxicity-api
+docker run -d -p 7860:7860 --name toxicity-api-container toxicity-api
 ```
 
 ### 4. Test the API
@@ -47,13 +47,13 @@ docker run -d -p 8000:8000 --name toxicity-api-container toxicity-api
 - **Health check**:
 
 ```bash
-curl http://localhost:8000/health
+curl http://localhost:7860/health
 ```
 
 - **Predict toxicity**:
 
 ```bash
-curl -X POST http://localhost:8000/predict \
+curl -X POST http://localhost:7860/predict \
   -H "Content-Type: application/json" \
   -d '{"text": "Your sample comment"}'
 ```
@@ -61,13 +61,12 @@ curl -X POST http://localhost:8000/predict \
 ## Project Structure
 
 ```
-toxicity-score-api/
+.
 ├── core_api_refactored.py       # Main FastAPI application
-├── Dockerfile                   # Container definitions
+├── Dockerfile                   # Container definition
 ├── requirements.txt             # Python dependencies
+├── .env                         # Environment variables for configuration
 ├── .gitignore                   # Ignored files
-├── .gitattributes               # Git attributes
-├── LICENSE                      # Project license
 └── enhanced_toxic_comment_model/
     ├── config.json
     ├── model.safetensors
