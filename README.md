@@ -61,7 +61,6 @@ curl -X POST http://localhost:8000/predict \
 ## Project Structure
 
 ```
-.
 ├── core_api_refactored.py       # Main FastAPI application
 ├── Dockerfile                   # Container definition
 ├── requirements.txt             # Python dependencies
