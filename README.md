@@ -61,7 +61,7 @@ curl -X POST http://localhost:7860/predict \
 ## Project Structure
 
 ```
-.
+toxicity-score-api
 ├── core_api_refactored.py       # Main FastAPI application
 ├── Dockerfile                   # Container definition
 ├── requirements.txt             # Python dependencies
