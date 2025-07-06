@@ -1,10 +1,12 @@
 ---
 title: Toxicity Score API
-emoji: 💬
+emoji: 🐨
 colorFrom: indigo
-colorTo: blue
+colorTo: red
 sdk: docker
 pinned: false
+app_port: 7860
+license: apache-2.0
 ---
 
 # Toxicity Score API
@@ -39,7 +41,7 @@ Create or update the `.env` file with your settings:
 MODEL_DIR=./enhanced_toxic_comment_model
 MAX_LENGTH=256
 BATCH_LIMIT=100
-PORT=8000
+PORT=7860
 TOXICITY_THRESHOLD=0.5
 THRESHOLDS_PATH=./enhanced_toxic_comment_model/thresholds.json
 ```
@@ -48,7 +50,7 @@ THRESHOLDS_PATH=./enhanced_toxic_comment_model/thresholds.json
 
 ```bash
 docker build -t toxicity-api .
-docker run -d -p 8000:8000 --name toxicity-api-container toxicity-api
+docker run -d -p 7860:7860 --name toxicity-api-container toxicity-api
 ```
 
 ### 4. Test the API
@@ -56,7 +58,7 @@ docker run -d -p 8000:8000 --name toxicity-api-container toxicity-api
 - **Health check**:
 
 ```bash
-curl http://localhost:8000/health
+curl http://localhost:7860/health
 ```
 
 - **Predict toxicity**:
