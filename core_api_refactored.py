@@ -18,7 +18,7 @@ class Settings(BaseSettings):
     model_dir: str = Field(default="./enhanced_toxic_comment_model", env="MODEL_DIR")  # Path to the model directory
     max_length: int = Field(256, env="MAX_LENGTH")  # Maximum input length for the model
     batch_limit: int = Field(100, env="BATCH_LIMIT") # Maximum batch size for predictions
-    port: int = Field(8000, env="PORT") # Port for the FastAPI server
+    port: int = Field(7860, env="PORT") # Port for the FastAPI server
     toxicity_threshold: float = Field(0.5, env="TOXICITY_THRESHOLD")  # default numeric
     thresholds_path: Path = Field(Path("thresholds.json"), env="THRESHOLDS_PATH")
     

@@ -27,9 +27,5 @@ RUN pip install --upgrade pip && \
 COPY core_api_refactored.py .
 COPY enhanced_toxic_comment_model ./enhanced_toxic_comment_model
 
-
-# Expose the port the app runs on
-EXPOSE 8000
-
 # Run the application using Uvicorn
-CMD ["uvicorn", "core_api_refactored:app", "--host", "0.0.0.0", "--port", "8000"]
+CMD ["uvicorn", "core_api_refactored:app", "--host", "0.0.0.0", "--port", "7860"]

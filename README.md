@@ -1,14 +1,3 @@
----
-title: Toxicity Score API
-emoji: 🐨
-colorFrom: indigo
-colorTo: red
-sdk: docker
-pinned: false
-app_port: 7860
-license: apache-2.0
----
-
 # Toxicity Score API
 
 Fast API for chat toxicity scoring & moderation.
@@ -64,7 +53,7 @@ curl http://localhost:7860/health
 - **Predict toxicity**:
 
 ```bash
-curl -X POST http://localhost:8000/predict \
+curl -X POST http://localhost:7860/predict \
   -H "Content-Type: application/json" \
   -d '{"text": "Your sample comment"}'
 ```
