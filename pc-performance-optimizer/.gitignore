@@ -1,0 +1,79 @@
+# PC Performance Optimizer - Git Ignore File
+
+# Operating System Files
+.DS_Store
+Thumbs.db
+*.log
+*.tmp
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+
+# Virtual Environments
+.env
+.venv
+env/
+venv/
+ENV/
+env.bak/
+venv.bak/
+
+# IDE Files
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# Temporary Files
+*.tmp
+*.temp
+.cache/
+.pytest_cache/
+
+# Logs and Data
+logs/
+data/
+*.log
+nohup.out
+
+# Confidential Files (Personal Information)
+# These files contain personal email addresses, passwords, or other sensitive data
+scripts/automate_daily.ps1
+scripts/background_monitor.ps1
+scripts/setup_automation.ps1
+configs/
+test_all_components.ps1
+
+# Backup Files
+*.backup
+*.backup2
+*.broken
+
+# Empty Directories (if needed)
+configs/
+data/
+logs/
+tests/
+
+# Documentation (keep public docs)
+# docs/ folder is public, but individual sensitive files are excluded above
