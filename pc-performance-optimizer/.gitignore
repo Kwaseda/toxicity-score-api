@@ -61,7 +61,6 @@ nohup.out
 scripts/automate_daily.ps1
 scripts/background_monitor.ps1
 scripts/setup_automation.ps1
-configs/
 test_all_components.ps1
 
 # Backup Files
@@ -77,3 +76,6 @@ tests/
 
 # Documentation (keep public docs)
 # docs/ folder is public, but individual sensitive files are excluded above
+
+# Public versions of scripts (safe to include)
+# scripts/*_public.ps1 files are sanitized versions for GitHub
