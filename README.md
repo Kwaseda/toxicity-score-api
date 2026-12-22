@@ -58,6 +58,27 @@ curl -X POST http://localhost:7860/predict \
   -d '{"text": "Your sample comment"}'
 ```
 
+Example response for `"Your code is garbage."` (`request_id` differs on every call):
+
+```json
+{
+  "request_id": "a122d694-1203-4b2d-8d31-48f0559efb5c",
+  "overall_score": 0.2328,
+  "classification": "non_toxic",
+  "confidence": 0.7672,
+  "category_scores": {
+    "toxic": 0.2328,
+    "severe_toxic": 0.0022,
+    "obscene": 0.0189,
+    "threat": 0.0057,
+    "insult": 0.0526,
+    "identity_hate": 0.0124
+  }
+}
+```
+
+`classification` is `non_toxic` when no label reaches its threshold in `thresholds.json`. `overall_score` is then the highest label score.
+
 ## Project Structure
 
 ```

@@ -110,18 +110,8 @@ class ToxicityPredictor:
             classification = max(thresholded_positives, key=lambda l: category_scores[l])
             max_score = category_scores[classification]
         else:
-            # No confident toxic label → fallback
-            max_label = max(category_scores, key=lambda l: category_scores[l])
-            max_score = category_scores[max_label]
-
-            if max_score < 0.05:
-                classification = "non_toxic"
-            else:
-                logger.info(
-                    f"No label passed its threshold. Fallback to best-guess: '{max_label}' "
-                    f"(score: {max_score}) for input: {text[:30]}..."
-                )
-                classification = max_label
+            classification = "non_toxic"
+            max_score = max(category_scores.values())
 
         if classification == "non_toxic":
             overall_score = max(category_scores.values())
