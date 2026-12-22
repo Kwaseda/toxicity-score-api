@@ -8,23 +8,19 @@ import torch
 from fastapi import FastAPI, HTTPException, Response
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field
-from pydantic_settings import BaseSettings
+from pydantic_settings import BaseSettings, SettingsConfigDict
 from contextlib import asynccontextmanager
-from pathlib import Path
 from transformers import AutoModelForSequenceClassification, AutoTokenizer
 
 # --------------------------------------------------
 class Settings(BaseSettings):
-    model_dir: str = Field(default="./enhanced_toxic_comment_model", env="MODEL_DIR")  # Path to the model directory
-    max_length: int = Field(256, env="MAX_LENGTH")  # Maximum input length for the model
-    batch_limit: int = Field(100, env="BATCH_LIMIT") # Maximum batch size for predictions
-    port: int = Field(7860, env="PORT") # Port for the FastAPI server
-    toxicity_threshold: float = Field(0.5, env="TOXICITY_THRESHOLD")  # default numeric
-    thresholds_path: Path = Field(Path("thresholds.json"), env="THRESHOLDS_PATH")
-    
-    class Config:
-        env_file = ".env"
-        extra = "ignore"
+    # Each field can be set by an environment variable of the same name, such as MODEL_DIR
+    model_config = SettingsConfigDict(env_file=".env", extra="ignore", protected_namespaces=("settings_",))
+
+    model_dir: str = "./enhanced_toxic_comment_model"  # Path to the model directory
+    max_length: int = 256  # Tokens the model reads at a time
+    port: int = 7860  # Port for the FastAPI server
+    toxicity_threshold: float = 0.5  # Used only for labels missing from thresholds.json
 
 settings = Settings()
 
@@ -35,9 +31,13 @@ logging.basicConfig(
 )
 logger = logging.getLogger(__name__)
 
-# --------------------------------------------------
+# Longest comment in the Jigsaw training data is 5,000 characters
+MAX_CHARS = 10_000
+# Tokens shared by neighbouring windows, so a phrase on a boundary is read whole once
+WINDOW_OVERLAP = 32
+
 class TextInput(BaseModel):
-    text: str = Field(..., example="Your comment here.")
+    text: str = Field(..., max_length=MAX_CHARS, examples=["Your comment here."])
 
 class PredictionSummary(BaseModel):
     request_id: str
@@ -82,51 +82,47 @@ class ToxicityPredictor:
 
         logger.info(f"Model loaded on device: {self.device} with labels: {self.labels}")
 
-    def predict_summary(self, text: str) -> PredictionSummary:
+    def scores(self, text: str) -> Dict[str, float]:
+        # The model reads max_length tokens at a time. Longer comments are split
+        # into windows, and each label keeps its highest score.
         inputs = self.tokenizer(
             text,
             truncation=True,
             padding=True,
             max_length=settings.max_length,
+            stride=WINDOW_OVERLAP,
+            return_overflowing_tokens=True,
             return_tensors="pt",
         )
+        inputs.pop("overflow_to_sample_mapping", None)
         inputs = {k: v.to(self.device) for k, v in inputs.items()}
 
         with torch.no_grad():
             logits = self.model(**inputs).logits
-            probs = torch.sigmoid(logits)[0].cpu().numpy()
+            probs = torch.sigmoid(logits).amax(dim=0).cpu().numpy()
 
-        category_scores = {
-            self.labels[i]: round(float(probs[i]), 4) for i in range(len(self.labels))
-        }
+        return {self.labels[i]: round(float(probs[i]), 4) for i in range(len(self.labels))}
 
-        # Get labels where score exceeds the threshold
-        thresholded_positives = [
+    def predict_summary(self, text: str) -> PredictionSummary:
+        category_scores = self.scores(text)
+
+        # Labels whose score reaches their own threshold
+        flagged = [
             lbl for lbl, score in category_scores.items()
-            if score >= self.thresholds.get(lbl, 0.5)  # fallback to 0.5 if not found
+            if score >= self.thresholds.get(lbl, settings.toxicity_threshold)
         ]
 
-        if thresholded_positives:
-            classification = max(thresholded_positives, key=lambda l: category_scores[l])
-            max_score = category_scores[classification]
-        else:
-            classification = "non_toxic"
-            max_score = max(category_scores.values())
+        top = max(flagged or category_scores, key=category_scores.get)
+        score = category_scores[top]
 
-        if classification == "non_toxic":
-            overall_score = max(category_scores.values())
-            confidence = 1.0 - overall_score  # low toxicity ⇒ high confidence in non-toxic
+        if flagged:
+            classification, confidence = top, score
         else:
-            overall_score = category_scores[classification]
-            confidence = overall_score  # high toxicity ⇒ high confidence in that category
-
-        # Round for display
-        overall_score = round(overall_score, 4)
-        confidence = round(confidence, 4)
+            classification, confidence = "non_toxic", round(1.0 - score, 4)
 
         return PredictionSummary(
             request_id=str(uuid.uuid4()),
-            overall_score=max_score,
+            overall_score=score,
             classification=classification,
             confidence=confidence,
             category_scores=category_scores,
@@ -166,7 +162,7 @@ async def root() -> Dict[str, Any]:
 
 @app.get("/health", tags=["Health"])
 async def health() -> Dict[str, Any]:
-    return {"model_loaded": hasattr(predictor, 'model'), "device": str(predictor.device)}
+    return {"model_loaded": predictor.model is not None, "device": str(predictor.device)}
 
 @app.post("/predict", response_model=PredictionSummary, tags=["Inference"])
 async def predict(input_data: TextInput) -> PredictionSummary:
